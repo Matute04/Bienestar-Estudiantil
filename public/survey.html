@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Encuesta semanal de bienestar emocional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#4f46e5' },
+            ok:    { DEFAULT: '#16a34a' },
+            line:  { DEFAULT: '#e5e7eb' },
+          },
+          boxShadow:{ sheet:'0 12px 40px rgba(2,6,23,.06)' },
+          borderRadius:{ sheet:'24px' }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans">
+  <div class="max-w-[980px] mx-auto mt-7 px-4">
+
+    <div class="bg-white rounded-sheet shadow-sheet overflow-hidden">
+
+      <header class="border-b border-line relative">
+        <div class="p-6 bg-white
+          [background:radial-gradient(1200px_220px_at_40%_-80px,#e8fff1_0,transparent_60%),radial-gradient(800px_200px_at_90%_-80px,#eef2ff_0,transparent_55%),#fff]">
+          <h1 class="text-[22px] font-extrabold leading-tight tracking-tight">
+            Encuesta semanal de bienestar emocional
+          </h1>
+          <div class="inline-flex items-center gap-2 text-sm text-indigo-900 bg-indigo-100 border border-indigo-200 rounded-xl px-3 py-2 mt-2"
+               aria-label="Tus respuestas son confidenciales">
+            <span aria-hidden="true">🔒</span>
+            <span>Responde con sinceridad; tus respuestas son confidenciales.</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-6 pt-2 pb-1 text-sm text-slate-500">
+          <div id="meta-txt">Pregunta 0 de 0</div>
+          <div id="meta-answered">0 respondidas</div>
+        </div>
+
+        <div class="px-6 pb-3">
+          <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso">
+            <div id="bar" class="h-full w-0 bg-gradient-to-r from-brand to-sky-400 transition-all duration-200"></div>
+          </div>
+        </div>
+      </header>
+
+      <main id="content" class="px-6 pt-1 pb-32"></main>
+    </div>
+
+    <p id="msg" class="max-w-[980px] mx-auto px-1 mt-2 text-sm text-slate-500"></p>
+  </div>
+
+  <footer class="fixed inset-x-0 bottom-0 bg-slate-50/90 backdrop-blur border-t border-line">
+    <div class="max-w-[980px] mx-auto px-6 py-4 flex items-center justify-between gap-3">
+      <div id="pager" class="text-slate-500 text-sm">0 / 0</div>
+      <div class="flex gap-2">
+        <button id="btn-prev" class="px-4 py-2 rounded-xl border border-line bg-white font-semibold text-slate-700 disabled:opacity-50">
+          Anterior
+        </button>
+        <button id="btn-next" class="px-4 py-2 rounded-xl bg-brand text-white font-extrabold disabled:opacity-50">
+          Siguiente
+        </button>
+        <button id="btn-send" class="hidden px-4 py-2 rounded-xl bg-ok text-white font-extrabold disabled:opacity-50">
+          Enviar respuestas
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <div class="absolute inset-0 bg-black/30"></div>
+    <div class="relative max-w-md mx-auto mt-24 bg-white rounded-2xl shadow-xl p-6">
+      <button id="modal-x" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600" aria-label="Cerrar">✕</button>
+
+      <div class="text-center">
+        <div id="modal-emoji" class="text-5xl mb-3">—</div>
+        <span id="modal-chip" class="inline-block text-xs font-bold tracking-wide px-3 py-1 rounded-full border bg-slate-100 text-slate-700 border-slate-200">
+          NIVEL —
+        </span>
+
+        <h2 class="mt-3 text-xl font-extrabold">
+          Tu nivel de bienestar actual es <span id="modal-nivel">—</span>
+        </h2>
+
+        <div id="modal-box" class="mt-4 text-left rounded-xl p-4 border bg-slate-50 border-slate-100">
+          <div class="font-semibold" id="modal-box-title">Consejo</div>
+          <p id="modal-reco" class="text-slate-600 mt-1"></p>
+        </div>
+
+        <div class="mt-3 text-left bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+          <div class="font-semibold">⭐ ¡Has ganado 10 puntos!</div>
+          <p class="text-slate-600 mt-1">Gracias por completar la encuesta semanal.</p>
+        </div>
+
+        <div class="mt-5">
+          <a id="volver-home" href="/panel/estudiante.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-white font-semibold text-slate-700">
+            Volver al inicio
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const qs = new URLSearchParams(location.search);
+    const tokenOrPin = qs.get('token') || qs.get('pin');
+    const API = '';
+
+    const $ = s => document.querySelector(s);
+    const content = $('#content'), bar = $('#bar'), msg = $('#msg');
+    const metaTxt = $('#meta-txt'), metaAns = $('#meta-answered'), pager = $('#pager');
+    const btnPrev = $('#btn-prev'), btnNext = $('#btn-next'), btnSend = $('#btn-send');
+    const modal = $('#modal'), modalX = $('#modal-x');
+    const nivelEl = $('#modal-nivel'), chip = $('#modal-chip'), reco = $('#modal-reco');
+    const emoji = $('#modal-emoji'), box = $('#modal-box'), boxTitle = $('#modal-box-title');
+
+    let data, idx = 0, answers = new Map();
+    let realToken = null;
+
+    if (!tokenOrPin){
+      msg.textContent = 'Falta el token o PIN en el enlace.';
+      disableNav(); return;
+    }
+
+    const emojisDefault = [
+      {v:5, e:'😄', l:'Muy bien', h:'Me sentí feliz y motivado durante la semana.'},
+      {v:4, e:'🙂', l:'Bien', h:'Todo estuvo tranquilo, sin problemas importantes.'},
+      {v:3, e:'😐', l:'Normal', h:'Ni bien ni mal, días regulares.'},
+      {v:2, e:'😟', l:'Mal', h:'Algunos momentos difíciles esta semana.'},
+      {v:1, e:'😞', l:'Muy mal', h:'Me sentí triste, ansioso o abrumado.'},
+    ];
+
+    function getOpcionesParaPregunta(pregunta) {
+      const textoLower = pregunta.texto.toLowerCase();
+      const max = Number(pregunta.max_puntos) || 5;
+      
+      if (textoLower.includes('bullying') || textoLower.includes('acoso')) {
+        return [
+          {v:5, e:'✅', l:'Nunca', h:'No experimenté ni presencié situaciones de acoso.'},
+          {v:4, e:'👍', l:'Casi nunca', h:'Muy raramente he visto algo.'},
+          {v:3, e:'👀', l:'A veces', h:'He visto situaciones aisladas.'},
+          {v:2, e:'⚠️', l:'Frecuentemente', h:'He presenciado varias situaciones.'},
+          {v:1, e:'🚨', l:'Muy frecuentemente', h:'He experimentado o visto acoso constantemente.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('afectado') || textoLower.includes('problemas personales') || 
+          textoLower.includes('emociones') && textoLower.includes('desempeño')) {
+        return [
+          {v:5, e:'😊', l:'Nada', h:'Mis emociones están equilibradas, no me afectan.'},
+          {v:4, e:'🙂', l:'Poco', h:'Algún momento difícil pero manejable.'},
+          {v:3, e:'😐', l:'Moderadamente', h:'Me ha costado concentrarme algunas veces.'},
+          {v:2, e:'😟', l:'Bastante', h:'Mis emociones me han afectado notablemente.'},
+          {v:1, e:'😞', l:'Mucho', h:'Siento que necesito apoyo urgente.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('estrés') || textoLower.includes('estresado') || 
+          textoLower.includes('estres') || textoLower.includes('estresad')) {
+        return [
+          {v:5, e:'😌', l:'Sin estrés', h:'Me sentí tranquilo/a y relajado/a.'},
+          {v:4, e:'🙂', l:'Poco estrés', h:'Momentos de presión pero manejables.'},
+          {v:3, e:'😐', l:'Estrés moderado', h:'Algunos momentos de tensión.'},
+          {v:2, e:'😰', l:'Bastante estrés', h:'Me sentí abrumado/a varias veces.'},
+          {v:1, e:'😫', l:'Mucho estrés', h:'Me sentí muy presionado/a constantemente.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('motivación') || textoLower.includes('motivacion') || 
+          textoLower.includes('motivado')) {
+        return [
+          {v:5, e:'🔥', l:'Muy motivado/a', h:'Estuve entusiasmado/a con mis actividades.'},
+          {v:4, e:'😊', l:'Motivado/a', h:'Con ganas de participar y aprender.'},
+          {v:3, e:'😐', l:'Normal', h:'Ni muy motivado ni desmotivado.'},
+          {v:2, e:'😕', l:'Poco motivado/a', h:'Me costó encontrar interés.'},
+          {v:1, e:'😞', l:'Desmotivado/a', h:'No sentí ganas de hacer las actividades.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('sueño') || textoLower.includes('dormir') || 
+          textoLower.includes('descans')) {
+        return [
+          {v:5, e:'😴', l:'Excelente', h:'Dormí bien y me desperté descansado/a.'},
+          {v:4, e:'🙂', l:'Bueno', h:'Generalmente dormí bien.'},
+          {v:3, e:'😐', l:'Regular', h:'Algunas noches no dormí tan bien.'},
+          {v:2, e:'😟', l:'Malo', h:'Me costó dormir o desperté cansado/a.'},
+          {v:1, e:'😫', l:'Muy malo', h:'Casi no pude descansar.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('concentra') || textoLower.includes('atención') || 
+          textoLower.includes('atencion')) {
+        return [
+          {v:5, e:'🎯', l:'Muy bien', h:'Pude concentrarme sin problemas.'},
+          {v:4, e:'👍', l:'Bien', h:'Generalmente mantuve la atención.'},
+          {v:3, e:'😐', l:'Regular', h:'A veces me distraía.'},
+          {v:2, e:'😕', l:'Mal', h:'Me costó mantener la atención.'},
+          {v:1, e:'😵', l:'Muy mal', h:'No pude concentrarme casi nada.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('carga') || textoLower.includes('tareas') || 
+          textoLower.includes('cantidad') && textoLower.includes('trabajo')) {
+        return [
+          {v:5, e:'✅', l:'Muy manejable', h:'Pude completar todo sin problema.'},
+          {v:4, e:'👍', l:'Manejable', h:'Fue mucho pero lo pude manejar.'},
+          {v:3, e:'😐', l:'Justo', h:'Algunas cosas se me complicaron.'},
+          {v:2, e:'😰', l:'Abrumador', h:'Fue demasiado, no pude con todo.'},
+          {v:1, e:'😫', l:'Imposible', h:'Fue completamente inmanejable.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('relacion') || textoLower.includes('amigos') || 
+          textoLower.includes('compañeros') || textoLower.includes('companeros')) {
+        return [
+          {v:5, e:'🤗', l:'Muy bien', h:'Excelentes relaciones con mis compañeros.'},
+          {v:4, e:'😊', l:'Bien', h:'Me llevé bien con la mayoría.'},
+          {v:3, e:'😐', l:'Normal', h:'Relaciones cordiales, nada especial.'},
+          {v:2, e:'😟', l:'Mal', h:'Tuve algunos conflictos o me sentí solo/a.'},
+          {v:1, e:'😢', l:'Muy mal', h:'Me sentí aislado/a o tuve problemas serios.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('segur')) {
+        return [
+          {v:5, e:'🛡️', l:'Muy seguro/a', h:'Me sentí completamente seguro/a.'},
+          {v:4, e:'👍', l:'Seguro/a', h:'Generalmente me sentí bien.'},
+          {v:3, e:'😐', l:'Normal', h:'Ni seguro ni inseguro.'},
+          {v:2, e:'😟', l:'Inseguro/a', h:'Hubo momentos incómodos.'},
+          {v:1, e:'😰', l:'Muy inseguro/a', h:'Me sentí en riesgo o incómodo/a.'}
+        ].slice(0, max);
+      }
+      
+      if (textoLower.includes('apoyo') || textoLower.includes('orientador') || 
+          textoLower.includes('profesor')) {
+        return [
+          {v:5, e:'🤝', l:'Totalmente', h:'Sé que puedo contar con ellos siempre.'},
+          {v:4, e:'👍', l:'Sí', h:'Creo que puedo acudir si lo necesito.'},
+          {v:3, e:'😐', l:'Tal vez', h:'No estoy seguro/a.'},
+          {v:2, e:'😕', l:'Probablemente no', h:'No me siento cómodo/a acudiendo.'},
+          {v:1, e:'😞', l:'No', h:'No siento que pueda pedir ayuda.'}
+        ].slice(0, max);
+      }
+      
+      return emojisDefault.slice(0, max).sort((a,b)=>b.v-a.v);
+    }
+
+    function calcularPromedioLocal(preguntas, answers){
+      let suma05 = 0, n = 0;
+      for (const p of preguntas) {
+        const v = answers.get(p.id);
+        if (typeof v !== 'number') continue;
+        const max = Number(p.max_puntos) || 5;
+        const val05 = (v / max) * 5;
+        suma05 += val05; n++;
+      }
+      const avg05 = n ? (suma05 / n) : 0;
+      const score100 = Math.round((avg05 / 5) * 100);
+      return { avg05, score100, count:n };
+    }
+
+    function traducirNivelParaUI(nivelRiesgo) {
+      const n = String(nivelRiesgo || '').toLowerCase();
+      if (n === 'alto') return 'bajo';   
+      if (n === 'bajo') return 'alto';   
+      return 'medio';                    
+    }
+
+    function nivelUI(nivel, puntaje){
+      const n = String(nivel || '').toLowerCase();
+
+      if (n === 'alto') {  // NIVEL ALTO (puntaje >=60) = BUENO
+        return {
+          emoji:'😄',
+          chipText:'NIVEL ALTO',
+          chipClasses:'bg-emerald-100 text-emerald-800 border-emerald-200',
+          boxClasses:'bg-emerald-50 border-emerald-100',
+          adviceTitle:'¡Vas muy bien! Mantén tus hábitos',
+          advice:`Tu puntaje fue ${puntaje}/100. Mantén lo que te funciona: sueño regular,
+                  una caminata de 15–20 min y contacto con amigos/familia. Anota una meta pequeña
+                  para esta semana y celébrala al completarla.`
+        };
+      }
+      if (n === 'medio') {  // NIVEL MEDIO (puntaje 40-59)
+        return {
+          emoji:'😕',
+          chipText:'NIVEL MEDIO',
+          chipClasses:'bg-amber-100 text-amber-800 border-amber-200',
+          boxClasses:'bg-amber-50 border-amber-100',
+          adviceTitle:'Consejo para retomar el equilibrio',
+          advice:`Tu puntaje fue ${puntaje}/100. Dedica hoy 20–30 minutos a algo que te recargue
+                  (caminar, música, respiración 4-4-4-4). Habla con alguien de confianza y reduce
+                  esta semana una fuente de estrés. Si persiste varios días, agenda una conversación con tu orientador.`
+        };
+      }
+      return {  // NIVEL BAJO (puntaje <40) = PREOCUPANTE
+        emoji:'😔',
+        chipText:'NIVEL BAJO',
+        chipClasses:'bg-rose-100 text-rose-700 border-rose-200',
+        boxClasses:'bg-rose-50 border-rose-100',
+        adviceTitle:'Prioriza apoyo y autocuidado hoy',
+        advice:`Tu puntaje fue ${puntaje}/100. Pide apoyo hoy: habla con tu orientador o con un adulto responsable.
+                Evita aislarte, hidrátate y come algo ligero. Si notas pensamientos de riesgo, busca ayuda inmediata.
+                No estás solo/a.`
+      };
+    }
+
+    function disableNav(){
+      btnPrev.disabled = btnNext.disabled = btnSend.disabled = true;
+    }
+
+    function renderQuestion(i){
+      const q = data.preguntas[i]; if (!q) return;
+      const selected = answers.get(q.id) || 0;
+      
+      const opts = getOpcionesParaPregunta(q);
+
+      content.innerHTML = `
+        <h2 class="text-2xl md:text-[28px] font-bold leading-snug mt-4 mb-4">${q.texto}</h2>
+      `;
+
+      opts.forEach(opt => {
+        const isActive = selected === opt.v;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className =
+          'w-full border rounded-2xl p-4 grid grid-cols-[56px_1fr] gap-4 items-center text-left min-h-[104px] ' +
+          'transition hover:-translate-y-0.5 hover:bg-sky-50 hover:border-indigo-200 ' +
+          (isActive ? 'border-brand ring-4 ring-brand/15 bg-white' : 'border-line bg-white');
+        card.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        card.innerHTML = `
+          <div class="text-3xl md:text-4xl text-center" aria-hidden="true">${opt.e}</div>
+          <div>
+            <div class="font-extrabold text-lg flex items-center">
+              ${opt.l}
+              <span class="ml-2 text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">${opt.v}</span>
+            </div>
+            <div class="text-slate-600 mt-1">${opt.h}</div>
+          </div>
+        `;
+        card.onclick = () => {
+          answers.set(q.id, opt.v);
+          [...content.querySelectorAll('button[aria-pressed]')].forEach(el=>{
+            el.classList.remove('ring-4','border-brand'); el.setAttribute('aria-pressed','false');
+            el.classList.add('border-line');
+          });
+          card.classList.add('border-brand','ring-4'); card.setAttribute('aria-pressed','true');
+          updateMeta();
+        };
+        content.appendChild(card);
+      });
+
+      updateMeta();
+    }
+
+    function updateMeta(){
+      const total = data.preguntas.length;
+      const answered = answers.size;
+      const pct = Math.round(answered/total*100) || 0;
+      bar.style.width = pct + '%';
+      bar.parentElement.setAttribute('aria-valuenow', String(pct));
+
+      metaTxt.textContent = `Pregunta ${Math.min(idx+1, total)} de ${total}`;
+      metaAns.textContent = `${answered} respondidas`;
+      pager.textContent = `${Math.min(idx+1, total)} / ${total}`;
+
+      btnPrev.disabled = (idx === 0);
+      const last = idx >= total - 1;
+      btnNext.classList.toggle('hidden', last);
+      btnSend.classList.toggle('hidden', !last);
+      btnSend.disabled = (answered !== total);
+    }
+
+    btnPrev.onclick = () => { if (idx>0){ idx--; renderQuestion(idx); } };
+    btnNext.onclick = () => {
+      const q = data.preguntas[idx];
+      if (!answers.get(q.id)){
+        msg.textContent = 'Selecciona una opción antes de continuar.'; return;
+      }
+      msg.textContent = '';
+      if (idx < data.preguntas.length - 1){ idx++; renderQuestion(idx); }
+    };
+
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'ArrowLeft') btnPrev.click();
+      if (e.key === 'ArrowRight') btnNext.click();
+    });
+
+    btnSend.onclick = async () => {
+      const total = data.preguntas.length;
+      if (answers.size !== total){
+        msg.textContent = 'Faltan preguntas por responder.';
+        const faltante = data.preguntas.findIndex(p => !answers.get(p.id));
+        if (faltante >= 0){ idx = faltante; renderQuestion(idx); }
+        return;
+      }
+
+      const payload = {
+        token: realToken,
+        respuestas: data.preguntas.map(p => ({ pregunta_id: p.id, valor: answers.get(p.id) }))
+      };
+
+      btnSend.disabled = true; msg.textContent = 'Enviando…';
+      try{
+        const r = await fetch(`${API}/api/submit`, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        const out = await r.json();
+        if (!r.ok){
+          if (out?.error === 'FORM_INCOMPLETO'){ 
+            msg.textContent = 'Aún faltan respuestas. Revisa el formulario.'; 
+            btnSend.disabled = false; 
+            return; 
+          }
+          throw new Error(out.error || 'Error al enviar');
+        }
+
+        let puntaje = (typeof out.puntaje === 'number' && !Number.isNaN(out.puntaje))
+          ? Math.max(0, Math.min(100, out.puntaje))
+          : calcularPromedioLocal(data.preguntas, answers).score100;
+
+        const nivelRiesgo = out.nivel || 'medio'; 
+        const nivelAmigable = traducirNivelParaUI(nivelRiesgo); 
+
+        const ui = nivelUI(nivelAmigable, puntaje);
+        emoji.textContent = ui.emoji;
+        chip.textContent = ui.chipText;
+        chip.className = `inline-block text-xs font-bold tracking-wide px-3 py-1 rounded-full border ${ui.chipClasses}`;
+        box.className = `mt-4 text-left rounded-xl p-4 border ${ui.boxClasses}`;
+        boxTitle.textContent = ui.adviceTitle;
+        reco.textContent = ui.advice;
+        nivelEl.textContent = ui.chipText.split(' ')[1];
+
+        modal.classList.remove('hidden');
+
+        content.innerHTML = `
+          <div class="border border-emerald-200 bg-emerald-50 rounded-2xl p-4 grid grid-cols-[56px_1fr] gap-4 items-center">
+            <div class="text-4xl">✅</div>
+            <div>
+              <div class="font-extrabold text-lg">Respuesta registrada</div>
+              <div class="text-slate-600">Tu encuesta ha sido completada exitosamente.</div>
+            </div>
+          </div>
+        `;
+        msg.innerHTML = `¡Gracias! Puntaje: <b>${puntaje}</b>/100 — Nivel: <b>${ui.chipText.split(' ')[1]}</b>.`;
+        bar.style.width = '100%';
+        bar.parentElement.setAttribute('aria-valuenow','100');
+        disableNav();
+      }catch(e){
+        msg.innerHTML = `<span class="text-rose-600 font-semibold">${e.message}</span>`;
+        btnSend.disabled = false;
+      }
+    };
+
+    modalX.onclick = () => modal.classList.add('hidden');
+
+    (async () => {
+      try{
+        const res = await fetch(`${API}/api/surveys/by-token/${encodeURIComponent(tokenOrPin)}`);
+        const json = await res.json();
+        if (!res.ok) {
+          const isPin = /^\d{6}$/.test(tokenOrPin);
+          throw new Error(json.error || (isPin ? 'PIN_INVALIDO_O_VENCIDO' : 'TOKEN_INVALIDO_O_VENCIDO'));
+        }
+        data = json;
+        realToken = json.token || tokenOrPin;
+        renderQuestion(idx);
+      }catch(e){
+        const isPin = /^\d{6}$/.test(tokenOrPin);
+        msg.innerHTML = `<span class="text-rose-600 font-semibold">${
+          isPin ? 'PIN inválido o vencido. Verifica el código de 6 dígitos.' : e.message
+        }</span>`;
+        disableNav();
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>

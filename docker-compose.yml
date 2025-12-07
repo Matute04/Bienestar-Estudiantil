@@ -1,0 +1,84 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-bienestar}
+      POSTGRES_USER: ${DB_USERNAME:-bienestar}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-bienestar} -d ${DB_DATABASE:-bienestar}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "5432:5432"
+    networks:
+      - bienestar-network
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: bienestar-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - bienestar-network
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: bienestar-n8n
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:-admin}
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
+    volumes:
+      - ./n8n_data/.n8n:/home/node/.n8n
+    ports:
+      - "5678:5678"
+    networks:
+      - bienestar-network
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://${DB_USERNAME:-bienestar}:${DB_PASSWORD:-secret}@db:${DB_PORT:-5432}/${DB_DATABASE:-bienestar}
+      PORT: ${PORT:-3000}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      NODE_ENV: ${APP_ENV:-local}
+      OLLAMA_URL: http://ollama:11434
+      N8N_WEBHOOK_URL: http://n8n:5678
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+      n8n:
+        condition: service_started
+    ports:
+      - "${PORT:-3000}:3000"
+    networks:
+      - bienestar-network
+
+volumes:
+  dbdata:
+  ollama_data:
+
+networks:
+  bienestar-network:
+    driver: bridge

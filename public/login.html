@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bienestar | Iniciar sesión</title>
+<link rel="icon" href="/images/heart.svg">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { brand:'#16a34a', brand2:'#22c55e', ink:'#0f172a', muted:'#6b7280' }
+      }
+    }
+  }
+</script>
+</head>
+<body class="min-h-screen bg-white text-ink flex items-center justify-center p-6">
+<main class="w-full max-w-lg">
+  <div class="mx-auto w-20 h-20 rounded-[22px] grid place-items-center text-white text-3xl mb-4"
+       style="background:linear-gradient(135deg,#22c55e,#16a34a); box-shadow:0 12px 32px rgba(34,197,94,.35);">❤</div>
+  <h1 class="text-3xl font-bold text-center">Sistema de Bienestar</h1>
+  <p class="text-brand text-center mt-2 mb-6 font-medium">Iniciar sesión</p>
+
+  <section class="bg-white border border-slate-200 rounded-2xl shadow-lg p-6">
+    <form id="formLogin" class="space-y-4" novalidate>
+      <div>
+        <label class="block text-sm font-semibold mb-2">Correo institucional</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </span>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
+                 placeholder="usuario@colegio.edu"
+                 class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-3 py-3 text-[15px]" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold mb-2">Contraseña</label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </span>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="········"
+                 class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-10 py-3 text-[15px]" />
+          <button type="button" id="togglePass"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-slate-600">
+            <svg id="eyeOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <svg id="eyeClosed" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button id="btnLogin" type="submit"
+              class="w-full rounded-xl py-3.5 font-bold text-white shadow-[0_10px_32px_rgba(34,197,94,.4)] 
+                     bg-gradient-to-r from-brand to-brand2 hover:opacity-95 transition mt-6">
+        Ingresar
+      </button>
+
+      <p id="msg" class="text-sm text-center"></p>
+
+      <div class="flex items-center justify-center gap-4 text-sm pt-2">
+        <a href="/forgot_password.html" class="text-muted hover:text-brand hover:underline">¿Olvidaste tu contraseña?</a>
+      </div>
+
+    </form>
+  </section>
+
+  <div class="text-center mt-6 pt-4 border-t border-slate-100">
+    <p class="text-sm text-muted">
+      ¿No tienes cuenta? <a href="/register.html" class="text-brand hover:underline font-semibold">Crear cuenta</a>
+    </p>
+  </div>
+</main>
+
+<script>
+(function(){
+  const form = document.getElementById('formLogin');
+  const btn  = document.getElementById('btnLogin');
+  const msg  = document.getElementById('msg');
+  const pass = document.getElementById('password');
+  const eyeOpen = document.getElementById('eyeOpen');
+  const eyeClosed = document.getElementById('eyeClosed');
+
+  document.getElementById('togglePass').addEventListener('click', () => {
+    const isText = pass.type === 'text';
+    pass.type = isText ? 'password' : 'text';
+    eyeOpen.classList.toggle('hidden', !isText);
+    eyeClosed.classList.toggle('hidden', isText);
+  });
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    msg.textContent = ''; 
+    msg.className = 'text-sm text-center';
+
+    const email = form.email.value.trim();
+    const password = pass.value;
+
+    if(!email || !password){
+      msg.textContent = 'Completa tu correo y contraseña.';
+      msg.classList.add('text-red-600', 'font-medium');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Ingresando…';
+
+    try{
+      const r = await fetch('/api/auth/login',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email, password })
+      });
+      const out = await r.json();
+      if(!r.ok) throw new Error(out.error || out.message || 'No se pudo iniciar sesión');
+
+      localStorage.setItem('user', JSON.stringify(out.user || {}));
+
+      const userRoles = out.user.roles || [];
+      let destino = '/';
+      if(userRoles.includes('direccion')) destino = '/panel/direccion.html';
+      else if(userRoles.includes('orientador')) destino = '/panel/orientador.html';
+      else if(userRoles.includes('estudiante')) destino = '/panel/estudiante.html';
+
+      msg.textContent = 'Ingreso exitoso. Redirigiendo…';
+      msg.classList.add('text-emerald-600', 'font-medium');
+      setTimeout(()=>location.href = destino, 650);
+    }catch(err){
+      msg.textContent = err.message;
+      msg.classList.add('text-red-600', 'font-medium');
+    }finally{
+      btn.disabled = false;
+      btn.textContent = 'Ingresar';
+    }
+  });
+
+})();
+</script>
+</body>
+</html>

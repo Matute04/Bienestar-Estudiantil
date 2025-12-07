@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Bienestar | Crear cuenta</title>
+  <link rel="icon" href="/images/heart.svg">
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS para leer XLS/XLSX/CSV -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#16a34a',
+            brand2: '#22c55e',
+            ink: '#0f172a',
+            muted: '#6b7280'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-white text-ink flex items-center justify-center p-6">
+  <main class="w-full max-w-lg">
+    <!-- Logo -->
+    <div class="mx-auto w-20 h-20 rounded-[22px] grid place-items-center text-white text-3xl mb-4"
+         style="background:linear-gradient(135deg,#22c55e,#16a34a); box-shadow:0 12px 32px rgba(34,197,94,.35);">
+      ❤
+    </div>
+
+    <!-- Título -->
+    <h1 class="text-3xl font-bold text-center">Sistema de Bienestar</h1>
+    <p class="text-brand text-center mt-2 mb-6 font-medium">Crear nueva cuenta</p>
+
+    <!-- Tabs -->
+    <div class="flex justify-center gap-3 mb-6">
+      <button class="tab-btn bg-white border-2 border-brand text-brand px-6 py-2.5 rounded-full font-semibold shadow-sm transition hover:bg-green-50" id="tabOne">
+        Individual
+      </button>
+      <label for="fileCSV" class="tab-btn bg-white border-2 border-slate-200 text-slate-700 px-6 py-2.5 rounded-full font-semibold cursor-pointer shadow-sm transition hover:border-brand hover:text-brand" id="tabCsv">
+        <span class="inline-block mr-1.5">⬇</span> Cargar Excel/CSV
+      </label>
+      <input id="fileCSV" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+    </div>
+
+    <!-- Individual Form -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-lg p-6" id="viewOne">
+      <form class="space-y-4">
+        <!-- Nombre -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">Nombre completo</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </span>
+            <input id="inNombre" type="text" placeholder="Matias Ezequiel Gutierrez" autocomplete="name"
+                   class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-3 py-3 text-[15px]">
+          </div>
+        </div>
+
+        <!-- CI -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">Carnet de Identidad (CI)</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+              </svg>
+            </span>
+            <input id="inCI" type="text" placeholder="10976345"
+                   class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-3 py-3 text-[15px]">
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">Correo institucional</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </span>
+            <input id="inEmail" type="email" placeholder="matias4@colegio.edu" autocomplete="email" inputmode="email"
+                   class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-3 py-3 text-[15px]">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label class="block text-sm font-semibold mb-2">Contraseña</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </span>
+            <input id="inPass" type="password" placeholder="········" autocomplete="new-password"
+                   class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-10 py-3 text-[15px]">
+            <button type="button" id="togglePass1" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-slate-600">
+              <svg id="eye1Open" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <svg id="eye1Closed" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold mb-2">Confirmar contraseña</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </span>
+            <input id="inPass2" type="password" placeholder="········" autocomplete="new-password"
+                   class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-10 py-3 text-[15px]">
+            <button type="button" id="togglePass2" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-slate-600">
+              <svg id="eye2Open" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <svg id="eye2Closed" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Curso (solo estudiante) -->
+        <div id="cursoBox" class="pt-2">
+          <label class="block text-sm font-semibold mb-2">Selecciona tu curso</label>
+          <select id="selCurso" 
+                  class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand px-3 py-3 text-[15px]">
+            <option value="">Seleccionar…</option>
+          </select>
+        </div>
+
+        <!-- NUEVO: Datos del tutor (solo estudiante) -->
+        <div id="tutorBox" class="pt-2 space-y-4">
+          <p class="text-sm font-semibold text-ink">Datos del tutor/padre/madre</p>
+          
+          <div>
+            <label class="block text-xs font-medium text-muted mb-2">Nombre completo del tutor</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+              </span>
+              <input id="inTutorNombre" type="text" placeholder="María González"
+                     class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-3 py-3 text-[15px]">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-muted mb-2">Correo electrónico del tutor</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </span>
+              <input id="inTutorEmail" type="email" placeholder="maria.gonzalez@gmail.com" inputmode="email"
+                     class="w-full rounded-xl border border-slate-200 focus:outline-none focus:ring-4 focus:ring-green-100 focus:border-brand pl-11 pr-3 py-3 text-[15px]">
+            </div>
+          </div>
+        </div>
+
+        <!-- NUEVO: Cursos asignados (solo orientador) -->
+        <div id="cursosOrientadorBox" class="pt-2 hidden">
+          <label class="block text-sm font-semibold mb-3">Cursos asignados</label>
+          <div id="cursosCheckboxes" class="space-y-2 max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-3">
+            <!-- Se carga dinámicamente -->
+          </div>
+          <p class="text-xs text-muted mt-2">Selecciona uno o más cursos que estarás orientando</p>
+        </div>
+
+        <!-- Roles (movido al final) -->
+        <div class="pt-2">
+          <label class="block text-sm font-semibold mb-3">Selecciona tu rol</label>
+          <div class="grid grid-cols-3 gap-3">
+            <!-- Estudiante -->
+            <button type="button" data-role="estudiante" 
+                    class="role-card border-2 border-brand bg-green-50 rounded-2xl p-4 flex flex-col items-center gap-2 transition hover:shadow-md">
+              <span class="w-12 h-12 rounded-full bg-white grid place-items-center shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path d="M12 14l9-5-9-5-9 5 9 5z"/>
+                  <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/>
+                </svg>
+              </span>
+              <span class="text-sm font-bold text-ink">Estudiante</span>
+              <span class="text-xs text-muted">Alumnado</span>
+            </button>
+
+            <!-- Orientador -->
+            <button type="button" data-role="orientador"
+                    class="role-card border-2 border-slate-200 bg-white rounded-2xl p-4 flex flex-col items-center gap-2 transition hover:shadow-md hover:border-brand">
+              <span class="w-12 h-12 rounded-full bg-slate-50 grid place-items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+              </span>
+              <span class="text-sm font-bold text-ink">Orientador</span>
+              <span class="text-xs text-muted">Equipo de apoyo</span>
+            </button>
+
+            <!-- Dirección -->
+            <button type="button" data-role="direccion"
+                    class="role-card border-2 border-slate-200 bg-white rounded-2xl p-4 flex flex-col items-center gap-2 transition hover:shadow-md hover:border-brand">
+              <span class="w-12 h-12 rounded-full bg-slate-50 grid place-items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+              </span>
+              <span class="text-sm font-bold text-ink">Dirección</span>
+              <span class="text-xs text-muted">Administración</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="button" id="btnReg"
+                class="w-full rounded-xl py-3.5 font-bold text-white shadow-[0_10px_32px_rgba(34,197,94,.4)] 
+                       bg-gradient-to-r from-brand to-brand2 hover:opacity-95 transition mt-6">
+          Crear Cuenta
+        </button>
+      </form>
+
+      <!-- Footer -->
+      <div class="text-center mt-6 pt-4 border-t border-slate-100">
+        <p class="text-sm text-muted">
+          ¿Ya tienes cuenta? <a href="/login.html" class="text-brand hover:underline font-semibold">Inicia sesión</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Masivo Form -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-lg p-6 hidden" id="viewCsv">
+      <p class="text-sm text-muted mb-4">
+        Sube un archivo <strong>.xlsx / .xls / .csv</strong> con las columnas:
+        <em>nombre, email, rol, curso</em> (opcional: <em>ci, password, tutor_nombre, tutor_email</em>).
+        Si no incluyes <em>password</em>, se usará <code class="bg-slate-100 px-1 rounded">123456</code>.
+      </p>
+      <button id="btnProcess"
+              class="w-full rounded-xl py-3.5 font-bold text-white shadow-[0_10px_32px_rgba(34,197,94,.4)] 
+                     bg-gradient-to-r from-brand to-brand2 hover:opacity-95 transition">
+        Procesar archivo
+      </button>
+      <div class="text-center mt-4">
+        <p class="text-sm text-muted" id="csvInfo">
+          Archivo seleccionado: <span class="font-semibold">ninguno</span> · 
+          <a href="#" id="dlSample" class="text-brand hover:underline">Descargar CSV ejemplo</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl"></div>
+  </main>
+
+  <script>
+  (function(){
+    const tabOne = document.getElementById('tabOne');
+    const tabCsv = document.getElementById('tabCsv');
+    const viewOne = document.getElementById('viewOne');
+    const viewCsv = document.getElementById('viewCsv');
+    const fileCSV = document.getElementById('fileCSV');
+    const csvInfo = document.getElementById('csvInfo');
+
+    const toast = (txt, ok=false) => {
+      const t = document.getElementById('toast');
+      t.textContent = txt;
+      t.className = 'fixed bottom-6 right-6 px-5 py-3 rounded-xl shadow-2xl text-white font-medium ' + (ok?'bg-green-600':'bg-red-600');
+      setTimeout(()=> t.classList.add('hidden'), 2800);
+    };
+
+    // Toggle password visibility
+    document.getElementById('togglePass1').addEventListener('click', () => {
+      const pass = document.getElementById('inPass');
+      const open = document.getElementById('eye1Open');
+      const closed = document.getElementById('eye1Closed');
+      const isText = pass.type === 'text';
+      pass.type = isText ? 'password' : 'text';
+      open.classList.toggle('hidden', !isText);
+      closed.classList.toggle('hidden', isText);
+    });
+
+    document.getElementById('togglePass2').addEventListener('click', () => {
+      const pass = document.getElementById('inPass2');
+      const open = document.getElementById('eye2Open');
+      const closed = document.getElementById('eye2Closed');
+      const isText = pass.type === 'text';
+      pass.type = isText ? 'password' : 'text';
+      open.classList.toggle('hidden', !isText);
+      closed.classList.toggle('hidden', isText);
+    });
+
+    // Tabs
+    tabOne.addEventListener('click', ()=>{ 
+      tabOne.classList.add('border-brand','text-brand');
+      tabOne.classList.remove('border-slate-200','text-slate-700');
+      tabCsv.classList.remove('border-brand','text-brand');
+      tabCsv.classList.add('border-slate-200','text-slate-700');
+      viewOne.classList.remove('hidden');
+      viewCsv.classList.add('hidden');
+    });
+    
+    fileCSV.addEventListener('change', ()=>{ 
+      tabCsv.classList.add('border-brand','text-brand');
+      tabCsv.classList.remove('border-slate-200','text-slate-700');
+      tabOne.classList.remove('border-brand','text-brand');
+      tabOne.classList.add('border-slate-200','text-slate-700');
+      viewCsv.classList.remove('hidden');
+      viewOne.classList.add('hidden');
+    });
+
+    // Roles
+    let rolSel = 'estudiante';
+    let cursosData = [];
+    const roleCards = document.querySelectorAll('.role-card');
+    const cursoBox = document.getElementById('cursoBox');
+    const tutorBox = document.getElementById('tutorBox');
+    const cursosOrientadorBox = document.getElementById('cursosOrientadorBox');
+    
+    roleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        roleCards.forEach(c => {
+          c.classList.remove('border-brand','bg-green-50');
+          c.classList.add('border-slate-200','bg-white');
+          c.querySelector('span:first-child').classList.remove('bg-white','shadow-sm');
+          c.querySelector('span:first-child').classList.add('bg-slate-50');
+          c.querySelector('svg').classList.remove('text-brand');
+          c.querySelector('svg').classList.add('text-slate-600');
+        });
+        card.classList.remove('border-slate-200','bg-white');
+        card.classList.add('border-brand','bg-green-50');
+        card.querySelector('span:first-child').classList.remove('bg-slate-50');
+        card.querySelector('span:first-child').classList.add('bg-white','shadow-sm');
+        card.querySelector('svg').classList.remove('text-slate-600');
+        card.querySelector('svg').classList.add('text-brand');
+        
+        rolSel = card.dataset.role;
+        
+        // Mostrar/ocultar según rol
+        if(rolSel === 'estudiante'){
+          cursoBox.style.display = 'block';
+          tutorBox.style.display = 'block';
+          cursosOrientadorBox.classList.add('hidden');
+        } else if(rolSel === 'orientador'){
+          cursoBox.style.display = 'none';
+          tutorBox.style.display = 'none';
+          cursosOrientadorBox.classList.remove('hidden');
+        } else {
+          cursoBox.style.display = 'none';
+          tutorBox.style.display = 'none';
+          cursosOrientadorBox.classList.add('hidden');
+        }
+      });
+    });
+
+    // Cargar cursos
+    const selCurso = document.getElementById('selCurso');
+    const cursosCheckboxes = document.getElementById('cursosCheckboxes');
+    
+    async function loadCursos(){
+      try{
+        const r = await fetch('/api/courses', {cache:'no-store'});
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        const list = await r.json();
+        cursosData = list;
+        
+        // Para dropdown de estudiantes
+        selCurso.innerHTML = '<option value="">Seleccionar…</option>' +
+          list.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+        
+        // Para checkboxes de orientadores
+        cursosCheckboxes.innerHTML = list.map(c=>`
+          <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" name="curso_orientador" value="${c.id}" 
+                   class="w-4 h-4 text-brand rounded focus:ring-2 focus:ring-brand">
+            <span class="text-sm">${c.nombre}</span>
+          </label>
+        `).join('');
+      }catch(e){
+        console.error('Cursos:', e);
+        selCurso.innerHTML = '<option value="">(sin cursos)</option>';
+        cursosCheckboxes.innerHTML = '<p class="text-sm text-red-600">Error al cargar cursos</p>';
+      }
+    }
+    loadCursos();
+
+    // Registro individual
+    document.getElementById('btnReg').addEventListener('click', async ()=>{
+      const nombre = document.getElementById('inNombre').value.trim();
+      const ci = document.getElementById('inCI').value.trim() || null;
+      const email = document.getElementById('inEmail').value.trim();
+      const pass = document.getElementById('inPass').value;
+      const pass2 = document.getElementById('inPass2').value;
+      
+      if(!nombre || !email || !pass) return toast('Completa nombre, correo y contraseña');
+      if(pass.length < 6) return toast('La contraseña debe tener al menos 6 caracteres');
+      if(pass !== pass2) return toast('Las contraseñas no coinciden');
+
+      let curso_id = null;
+      let tutor_nombre = null;
+      let tutor_email = null;
+      let cursos_orientador = [];
+
+      if(rolSel === 'estudiante'){
+        curso_id = selCurso.value || null;
+        if(!curso_id) return toast('Selecciona un curso');
+        
+        tutor_nombre = document.getElementById('inTutorNombre').value.trim() || null;
+        tutor_email = document.getElementById('inTutorEmail').value.trim() || null;
+        
+        if(!tutor_nombre || !tutor_email) return toast('Completa los datos del tutor');
+      } else if(rolSel === 'orientador'){
+        const checks = document.querySelectorAll('input[name="curso_orientador"]:checked');
+        cursos_orientador = Array.from(checks).map(ch => parseInt(ch.value));
+        
+        if(cursos_orientador.length === 0) return toast('Selecciona al menos un curso');
+      }
+
+      const btnReg = document.getElementById('btnReg');
+      try{
+        btnReg.disabled = true;
+        btnReg.textContent = 'Creando…';
+        
+        const body = { 
+          nombre, 
+          email, 
+          password: pass, 
+          rol: rolSel, 
+          ci
+        };
+        
+        if(rolSel === 'estudiante'){
+          body.curso_id = curso_id;
+          body.tutor_nombre = tutor_nombre;
+          body.tutor_email = tutor_email;
+        } else if(rolSel === 'orientador'){
+          body.cursos_orientador = cursos_orientador;
+        }
+        
+        const r = await fetch('/api/auth/register', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(body)
+        });
+        const out = await r.json();
+        if(!r.ok) throw new Error(out.error || 'No se pudo registrar');
+        toast('Cuenta creada correctamente', true);
+        setTimeout(()=> location.href='/login.html', 900);
+      }catch(e){
+        toast(e.message);
+      }finally{
+        btnReg.disabled = false;
+        btnReg.textContent = 'Crear Cuenta';
+      }
+    });
+
+    // Masivo
+    let workbook, fileChosen = null;
+    fileCSV.addEventListener('change', (ev)=>{
+      const f = ev.target.files[0];
+      fileChosen = f || null;
+      csvInfo.innerHTML = fileChosen
+        ? `Archivo seleccionado: <span class="font-semibold">${f.name}</span> · <a href="#" id="dlSample2" class="text-brand hover:underline">Descargar CSV ejemplo</a>`
+        : 'Archivo seleccionado: <span class="font-semibold">ninguno</span> · <a href="#" id="dlSample" class="text-brand hover:underline">Descargar CSV ejemplo</a>';
+    });
+
+    function downloadSample(){
+      const rows = [['nombre','email','rol','curso','ci','password','tutor_nombre','tutor_email']];
+      for(let i=1;i<=20;i++){
+        rows.push([
+          `Estudiante ${i}`, 
+          `alumno${i}@colegio.edu`, 
+          'estudiante', 
+          `${(i%6)+1}° A`, 
+          '', 
+          '',
+          `Tutor ${i}`,
+          `tutor${i}@gmail.com`
+        ]);
+      }
+      const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'ejemplo_alumnos.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+    
+    document.addEventListener('click', e=>{
+      if(e.target && (e.target.id==='dlSample' || e.target.id==='dlSample2')){ 
+        e.preventDefault(); 
+        downloadSample(); 
+      }
+    });
+
+    document.getElementById('btnProcess').addEventListener('click', async ()=>{
+      if(!fileChosen) return toast('Primero elige un archivo');
+      try{
+        const data = await fileChosen.arrayBuffer();
+        workbook = XLSX.read(data, {type:'array'});
+        const wsname = workbook.SheetNames[0];
+        const ws = workbook.Sheets[wsname];
+        const json = XLSX.utils.sheet_to_json(ws, {defval:'', raw:false});
+
+        const rows = json.map(r => ({
+          nombre:       (r.nombre||r.Nombre||r.NOMBRE||'').toString().trim(),
+          email:        (r.email||r.correo||'').toString().trim().toLowerCase(),
+          rol:          (r.rol||'estudiante').toString().trim().toLowerCase(),
+          curso:        (r.curso||'').toString().trim(),
+          ci:           (r.ci||'').toString().trim(),
+          password:     (r.password||'').toString(),
+          tutor_nombre: (r.tutor_nombre||r.tutorNombre||'').toString().trim(),
+          tutor_email:  (r.tutor_email||r.tutorEmail||'').toString().trim().toLowerCase()
+        })).filter(r => r.nombre && r.email);
+
+        if(rows.length === 0) return toast('El archivo no contiene filas válidas');
+
+        const btn = document.getElementById('btnProcess');
+        btn.disabled = true; 
+        btn.textContent = 'Subiendo…';
+        const resp = await fetch('/api/auth/bulk-upsert', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ rows })
+        });
+        const out = await resp.json();
+        if(!resp.ok) throw new Error(out.error || 'Error en carga masiva');
+
+        toast(`Cargados: ${out.ok} · Fallidos: ${out.fail}`, out.fail === 0);
+        if(out.fail > 0){
+          console.warn('Errores en filas:', out.errors);
+          alert(`Se procesó el archivo.\nOK: ${out.ok}\nFallidos: ${out.fail}\nRevisa la consola para ver detalles de errores.`);
+        }
+      }catch(e){
+        console.error(e);
+        toast(e.message || 'No se pudo procesar el archivo');
+      }finally{
+        const btn = document.getElementById('btnProcess');
+        btn.disabled = false; 
+        btn.textContent = 'Procesar archivo';
+      }
+    });
+
+  })();
+  </script>
+</body>
+</html>

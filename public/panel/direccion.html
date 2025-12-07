@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mente+ | Dirección</title>
+  <link rel="icon" href="/images/heart.svg" />
+  <script>
+    (function () {
+      try {
+        const raw = localStorage.getItem('user');
+        if (!raw) throw 0;
+        const u = JSON.parse(raw);
+        const roles = Array.isArray(u?.roles) ? u.roles.map(r => String(r).toLowerCase()) : [];
+        if (!u?.nombre || !roles.includes('direccion')) throw 0;
+        window.__USER__ = u;
+      } catch {
+        location.replace('/login.html');
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink:'#0f172a',
+            muted:'#6b7280',
+            side:'#3D854E',
+            brand:'#22c55e'
+          },
+          fontFamily: {
+            display:['Poppins','sans-serif'],
+            body:['Inter','sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+    .fadeInUp { animation: fade-in 0.3s ease; }
+    
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ef4444;
+      color: white;
+      border-radius: 9999px;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-ink font-body">
+  <div class="grid grid-cols-[260px_1fr] min-h-screen">
+    <!-- SIDEBAR -->
+    <aside class="bg-side flex flex-col h-screen sticky top-0">
+      <div class="p-6 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl grid place-items-center text-white text-xl bg-white/20">
+          🧠
+        </div>
+        <div class="leading-tight">
+          <p class="text-sm font-bold text-white">Mente+</p>
+          <p class="text-xs opacity-80 text-white">Dirección</p>
+        </div>
+      </div>
+
+      <nav class="px-4 space-y-1 text-sm flex-1 overflow-y-auto">
+        <button data-section="dashboard" class="nav-btn w-full text-left px-5 py-3 rounded-2xl bg-white text-side font-semibold shadow-sm flex items-center gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span>Inicio</span>
+        </button>
+
+        <button data-section="reportes" class="nav-btn w-full text-left px-5 py-3 rounded-2xl text-white hover:bg-white/10 transition font-medium flex items-center gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          <span>Generar Reportes</span>
+        </button>
+
+        <button data-section="alertas" class="nav-btn w-full text-left px-5 py-3 rounded-2xl text-white hover:bg-white/10 transition font-medium flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <span>Alertas de Bienestar</span>
+          </div>
+          <span id="badge-alertas" class="hidden bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button data-section="premios" class="nav-btn w-full text-left px-5 py-3 rounded-2xl text-white hover:bg-white/10 transition font-medium flex items-center gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+          </svg>
+          <span>Premios Canjeados</span>
+        </button>
+      </nav>
+
+      <button id="logout"
+        class="mx-4 mb-4 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white bg-red-500 hover:bg-red-600 transition shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Cerrar sesión
+      </button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative flex flex-col min-h-screen">
+      <!-- HEADER -->
+      <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between px-8 py-4">
+          <div>
+            <h1 id="saludo-header" class="text-xl font-bold text-ink">¡Hola! 👋</h1>
+            <p class="text-sm text-muted" id="fecha-header"></p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Botón Notificaciones -->
+            <button onclick="toggleNotificaciones()" class="relative p-2 hover:bg-slate-100 rounded-lg transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+              <span id="notif-badge" class="notif-badge hidden">0</span>
+            </button>
+
+            <!-- Botón Perfil -->
+            <button onclick="togglePerfil()" class="flex items-center gap-2 hover:bg-slate-100 rounded-lg px-3 py-2 transition">
+              <div id="avatar-perfil" class="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 grid place-items-center text-white font-bold text-sm">
+                D
+              </div>
+              <div class="text-left hidden md:block">
+                <p id="nombre-perfil" class="text-sm font-semibold text-ink leading-none">Dirección</p>
+                <p class="text-xs text-muted leading-none mt-0.5">Ver perfil</p>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 p-6 md:p-10 overflow-y-auto">
+        <!-- SECCIÓN INICIO -->
+        <section id="sec-dashboard" class="fadeInUp">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <div class="flex items-start justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 grid place-items-center">
+                  <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </div>
+              </div>
+              <p class="text-3xl font-bold" id="total-estudiantes">0</p>
+              <p class="text-sm text-muted">Estudiantes</p>
+              <div class="mt-3 pt-3 border-t border-slate-100">
+                <p class="text-xs text-muted">Total activos en el sistema</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <div class="flex items-start justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-green-100 grid place-items-center">
+                  <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-semibold">+5%</span>
+              </div>
+              <p class="text-3xl font-bold" id="porcentaje-respuesta">0%</p>
+              <p class="text-sm text-muted">Respuesta Semanal</p>
+              <div class="mt-3 pt-3 border-t border-slate-100">
+                <p class="text-xs text-green-600 font-medium">↑ 5% vs semana anterior</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <div class="flex items-start justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-red-100 grid place-items-center">
+                  <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+              </div>
+              <p class="text-3xl font-bold" id="casos-activos-total">0</p>
+              <p class="text-sm text-muted">Casos Activos</p>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex gap-4 text-xs">
+                <div>
+                  <span class="text-red-600 font-medium" id="casos-criticos">0</span>
+                  <span class="text-muted"> críticos</span>
+                </div>
+                <div>
+                  <span class="text-yellow-600 font-medium" id="casos-moderados">0</span>
+                  <span class="text-muted"> moderados</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <div class="flex items-start justify-between mb-4">
+                <div class="w-12 h-12 rounded-xl bg-purple-100 grid place-items-center">
+                  <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </div>
+              </div>
+              <p class="text-3xl font-bold">+15%</p>
+              <p class="text-sm text-muted">Mejora</p>
+              <div class="mt-3 pt-3 border-t border-slate-100">
+                <p class="text-xs text-muted">Tendencia positiva general</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acceso Rápido a Reportes -->
+          <div class="mb-8">
+            <h2 class="text-lg font-semibold text-ink mb-4">Acceso Rápido</h2>
+            <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-3xl p-8 text-white shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 cursor-pointer" onclick="document.querySelector('[data-section=reportes]').click()">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-6 flex-1">
+                  <div class="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-3xl font-display font-bold mb-2">Generar Reportes</h3>
+                    <p class="text-white/90 text-sm leading-relaxed">Crea reportes mensuales de estudiantes con análisis profesional</p>
+                  </div>
+                </div>
+                <div class="text-sm font-semibold flex items-center gap-2">
+                  Ir a reportes
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Panel de Encuestas del Mes -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                <span>📋</span>
+                Encuestas del Mes
+              </h3>
+              <p class="text-sm text-muted mb-6">Últimos 30 días</p>
+              
+              <div class="flex items-center justify-center p-8 bg-gradient-to-r from-green-50 to-green-100 rounded-xl border-l-4 border-green-500">
+                <div class="text-center">
+                  <div class="w-20 h-20 bg-green-500 rounded-full grid place-items-center text-white mx-auto mb-4">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </div>
+                  <p class="text-6xl font-bold text-green-900 mb-2" id="total-encuestas">0</p>
+                  <p class="text-lg text-green-700 font-semibold">Encuestas completadas</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráfico de Alertas -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-lg flex items-center gap-2">
+                    <span>📈</span>
+                    Alertas - Últimas 4 Semanas
+                  </h3>
+                  <p class="text-sm text-muted mt-1" id="vista-nivel-label">Solo alertas de alto riesgo</p>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                  <button id="btn-vista-anterior" 
+                    class="p-2 hover:bg-slate-100 rounded-lg transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                  </button>
+                  
+                  <button id="btn-vista-siguiente" 
+                    class="p-2 hover:bg-slate-100 rounded-lg transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              
+              <div class="h-64">
+                <canvas id="chart-alertas-semanales"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN REPORTES -->
+        <section id="sec-reportes" class="hidden fadeInUp">
+          <header class="mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tight">Generar Reporte Mensual</h1>
+            <p class="text-sm text-muted mt-1">Selecciona un estudiante para generar su reporte mensual</p>
+          </header>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div>
+                <label class="block text-sm font-semibold mb-2">Buscar estudiante</label>
+                <input type="text" id="buscar-reporte" placeholder="Nombre o CI..." 
+                  class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Curso</label>
+                <select id="filtro-curso-reporte" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500">
+                  <option value="">Todos los cursos</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Nivel de riesgo</label>
+                <select id="filtro-nivel-reporte" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500">
+                  <option value="">Todos los niveles</option>
+                  <option value="alto">Alto</option>
+                  <option value="medio">Medio</option>
+                  <option value="bajo">Bajo</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="font-bold text-lg flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Estudiantes (<span id="count-estudiantes">0</span>)</span>
+              </h3>
+            </div>
+            <div id="lista-estudiantes-reporte" class="space-y-3">
+              <p class="text-center text-muted py-8">Cargando estudiantes...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN ALERTAS -->
+        <section id="sec-alertas" class="hidden fadeInUp">
+          <header class="mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tight">Alertas de Bienestar</h1>
+            <p class="text-sm text-muted mt-1">Monitoreo de estudiantes por nivel de riesgo</p>
+          </header>
+
+          <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-bold">Alertas de la Semana</h2>
+                <p class="text-sm text-muted" id="semana-label">Esta semana</p>
+              </div>
+              
+              <div class="flex items-center gap-3">
+                <button id="btn-semana-anterior" 
+                  class="p-2 hover:bg-slate-100 rounded-lg transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                  </svg>
+                </button>
+                
+                <span class="text-sm font-semibold" id="periodo-semana">Sem. actual</span>
+                
+                <button id="btn-semana-siguiente" 
+                  class="p-2 hover:bg-slate-100 rounded-lg transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </button>
+                
+                <button onclick="cargarAlertas(0)" 
+                  class="px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition">
+                  Hoy
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm">
+            <div id="lista-alertas-global" class="space-y-3">
+              <p class="text-center text-muted py-8">Cargando alertas...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN PREMIOS -->
+        <section id="sec-premios" class="hidden fadeInUp">
+          <header class="mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tight">Premios Canjeados</h1>
+            <p class="text-sm text-muted mt-1">Control de canjes y retiros</p>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <p class="text-sm text-muted mb-2">Total Canjes</p>
+              <p class="text-3xl font-bold" id="stats-total-canjes">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <p class="text-sm text-muted mb-2">Puntos Gastados</p>
+              <p class="text-3xl font-bold text-orange-600" id="stats-puntos-gastados">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <p class="text-sm text-muted mb-2">Pendientes</p>
+              <p class="text-3xl font-bold text-yellow-600" id="stats-pendientes">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+              <p class="text-sm text-muted mb-2">Retirados</p>
+              <p class="text-3xl font-bold text-green-600" id="stats-retirados">0</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-semibold mb-2">Estado</label>
+                <select id="filtro-estado-premios" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500">
+                  <option value="">Todos</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="retirado">Retirado</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Desde</label>
+                <input type="date" id="filtro-fecha-desde" 
+                  class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Hasta</label>
+                <input type="date" id="filtro-fecha-hasta" 
+                  class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 shadow-sm">
+            <div id="lista-premios-canjeados" class="space-y-3">
+              <p class="text-center text-muted py-8">Cargando canjes...</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL DE NOTIFICACIONES -->
+  <div id="modal-notificaciones" class="hidden fixed top-16 right-4 w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 animate-fade-in">
+    <div class="p-4 border-b border-slate-200">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Notificaciones</h3>
+        <button onclick="toggleNotificaciones()" class="text-slate-400 hover:text-slate-600">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <div id="lista-notificaciones" class="max-h-96 overflow-y-auto">
+      <p class="text-center text-muted py-8">No tienes notificaciones</p>
+    </div>
+  </div>
+
+  <!-- MODAL DE PERFIL -->
+  <div id="modal-perfil" class="hidden fixed top-16 right-4 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 animate-fade-in">
+    <div class="p-6">
+      <div class="flex items-center gap-4 mb-6">
+        <div id="avatar-perfil-modal" class="w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 grid place-items-center text-white font-bold text-2xl">
+          D
+        </div>
+        <div class="flex-1">
+          <p id="nombre-perfil-modal" class="font-bold text-lg">Dirección</p>
+          <p id="email-perfil-modal" class="text-sm text-muted">email@ejemplo.com</p>
+        </div>
+      </div>
+
+      <div class="space-y-3 mb-4">
+        <div class="flex items-center justify-between py-2 border-b border-slate-100">
+          <span class="text-sm text-muted">Rol</span>
+          <span class="text-sm font-semibold">Administrador</span>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-slate-100">
+          <span class="text-sm text-muted">Estudiantes en sistema</span>
+          <span id="perfil-total-estudiantes" class="text-sm font-semibold">0</span>
+        </div>
+      </div>
+
+      <button onclick="togglePerfil()" class="w-full px-4 py-2 bg-slate-100 text-slate-700 font-semibold rounded-lg hover:bg-slate-200 transition">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODALES EXISTENTES (Reporte, Retiro, Éxito) -->
+  <div id="modal-reporte" class="fixed inset-0 z-50 hidden" style="background: rgba(0,0,0,0.5);">
+    <div class="flex items-center justify-center min-h-screen p-4">
+      <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl animate-fade-in">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <h2 class="text-2xl font-bold">Generar Reporte Mensual</h2>
+            <p class="text-sm text-muted mt-1" id="modal-reporte-estudiante">Estudiante</p>
+          </div>
+          <button onclick="cerrarModalReporte()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+        </div>
+      
+        <div class="mb-6">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+            <h3 class="font-bold text-sm mb-3">📊 Resumen del Reporte</h3>
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p class="text-2xl font-bold" id="modal-reporte-puntaje">0</p>
+                <p class="text-xs text-muted">Puntaje Bienestar</p>
+              </div>
+              <div>
+                <p class="text-2xl font-bold" id="modal-reporte-nivel">-</p>
+                <p class="text-xs text-muted">Nivel</p>
+              </div>
+              <div>
+                <p class="text-2xl font-bold" id="modal-reporte-alertas">0</p>
+                <p class="text-xs text-muted">Encuestas Completadas</p>
+              </div>
+            </div>
+          </div>
+        
+          <div class="bg-slate-50 rounded-xl p-4">
+            <h3 class="font-bold text-sm mb-3">✅ Contenido del Reporte</h3>
+            <ul class="space-y-2 text-sm">
+              <li class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Datos del estudiante y curso
+              </li>
+              <li class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Evolución de últimas 4 encuestas
+              </li>
+              <li class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Análisis profesional y observaciones
+              </li>
+              <li class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Recomendaciones con plazos y responsables
+              </li>
+            </ul>
+          </div>
+        
+          <div id="mensaje-exito-generacion" class="hidden mt-4 bg-green-50 border border-green-200 rounded-xl p-4">
+            <div class="flex items-center gap-3">
+              <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <div>
+                <p class="font-bold text-sm text-green-800">¡Reporte generado exitosamente!</p>
+                <p class="text-xs text-green-700">Ahora puedes descargar el PDF</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      
+        <div class="flex gap-3">
+          <button onclick="cerrarModalReporte()" 
+            class="flex-1 px-6 py-3 border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 transition">
+            Cancelar
+          </button>
+          
+          <button id="btn-generar-reporte" onclick="generarReporteBackend()" 
+            class="flex-1 px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Generar Reporte
+          </button>
+        
+          <button id="btn-descargar-pdf" onclick="descargarReporte()" 
+            class="hidden flex-1 px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 1 9.9M9 19l3 3m0 0l3-3m-3 3V10"/>
+            </svg>
+            Descargar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirmar-retiro" class="fixed inset-0 z-50 hidden" style="background: rgba(0,0,0,0.5);">
+    <div class="flex items-center justify-center min-h-screen p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 bg-green-100 rounded-full grid place-items-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h2 class="text-2xl font-bold mb-2">¿Confirmar retiro?</h2>
+          <p class="text-sm text-muted">¿El premio fue retirado por el estudiante?</p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 mb-6">
+          <div class="text-sm space-y-2">
+            <p><strong>Premio:</strong> <span id="modal-premio-nombre">-</span></p>
+            <p><strong>Estudiante:</strong> <span id="modal-premio-estudiante">-</span></p>
+            <p><strong>Código:</strong> <span class="font-mono" id="modal-premio-codigo">-</span></p>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <button onclick="cerrarModalRetiro()" 
+            class="flex-1 px-6 py-3 border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 transition">
+            Cancelar
+          </button>
+          <button onclick="confirmarRetiro()" 
+            class="flex-1 px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-exito" class="fixed inset-0 z-50 hidden" style="background: rgba(0,0,0,0.5);">
+    <div class="flex items-center justify-center min-h-screen p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in text-center">
+        <div class="w-16 h-16 bg-green-100 rounded-full grid place-items-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h2 class="text-2xl font-bold mb-2">¡Éxito!</h2>
+        <p class="text-muted mb-6" id="modal-exito-mensaje">Operación completada</p>
+        <button onclick="cerrarModalExito()" 
+          class="w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="../javascripts/direccion.js"></script>
+</body>
+</html>

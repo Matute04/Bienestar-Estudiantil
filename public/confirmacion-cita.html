@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¡Cita Solicitada! | Bienestar</title>
+  <link rel="icon" href="/images/heart.svg" />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink:'#0f172a', muted:'#6b7280', side:'#2C4BBD',
+            brand:'#5B63E7', brand2:'#22c55e'
+          },
+          fontFamily: {
+            display:['Poppins','sans-serif'],
+            body:['Inter','sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
+    
+    @keyframes fadeInUp {
+      0% {opacity:0; transform:translateY(24px);}
+      100%{opacity:1; transform:translateY(0);}
+    }
+    
+    .fadeInUp { animation: fadeInUp .7s ease forwards; }
+    .check-animation { animation: checkmark 0.6s ease forwards; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 text-ink font-body">
+  <div class="max-w-2xl mx-auto p-6 md:p-10 min-h-screen flex items-center justify-center">
+    
+    <div class="w-full bg-white rounded-3xl shadow-2xl p-8 md:p-12 text-center fadeInUp">
+      
+      <!-- Icono de éxito -->
+      <div class="mb-6 flex justify-center">
+        <div class="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center relative">
+          <svg class="w-16 h-16 text-blue-600 check-animation" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="text-3xl md:text-4xl font-display font-extrabold mb-3">
+        ¡Solicitud Enviada!
+      </h1>
+      
+      <p class="text-muted mb-8">
+        Tu solicitud de cita ha sido enviada y está pendiente de confirmación por el orientador
+      </p>
+
+      <!-- Detalles de la cita -->
+      <div class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-2xl p-6 mb-8 text-left border border-slate-200">
+        <h2 class="font-semibold text-lg mb-4 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          Detalles de tu solicitud:
+        </h2>
+        
+        <div class="space-y-3">
+          <div class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            <div>
+              <p class="text-sm text-muted">Orientador</p>
+              <p id="detalle-orientador" class="font-semibold">Cargando...</p>
+            </div>
+          </div>
+          
+          <div class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <div>
+              <p class="text-sm text-muted">Fecha</p>
+              <p id="detalle-fecha" class="font-semibold">Cargando...</p>
+            </div>
+          </div>
+          
+          <div class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div>
+              <p class="text-sm text-muted">Hora</p>
+              <p id="detalle-hora" class="font-semibold">Cargando...</p>
+            </div>
+          </div>
+          
+          <div class="flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div>
+              <p class="text-sm text-muted">Estado</p>
+              <p class="font-semibold text-yellow-600">⏳ Pendiente de confirmación</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recordatorio -->
+      <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-8 text-left">
+        <p class="text-sm text-yellow-900">
+          ⏰ <strong>Esperando confirmación</strong><br>
+          El orientador revisará tu solicitud y te notificará por correo cuando la confirme. 
+          Puedes ver el estado en la sección "Mis Citas".
+        </p>
+      </div>
+
+      <!-- Botón volver -->
+      <button onclick="volverAlInicio()" 
+        class="w-full px-8 py-4 bg-brand text-white font-semibold rounded-xl hover:bg-brand2 transition shadow-lg">
+        Volver a mis citas
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+
+    if (!token) {
+      alert('Token no válido');
+      location.href = '/panel/estudiante.html#citas';
+    }
+
+    function formatearFecha(fechaString) {
+      try {
+        let soloFecha = fechaString;
+        if (fechaString.includes('T')) {
+          soloFecha = fechaString.split('T')[0];
+        }
+        const [year, month, day] = soloFecha.split('-').map(Number);
+        const fecha = new Date(Date.UTC(year, month - 1, day));
+        return fecha.toLocaleDateString('es-ES', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          timeZone: 'UTC'
+        });
+      } catch (e) {
+        console.error('Error formateando fecha:', e);
+        return 'Fecha no disponible';
+      }
+    }
+
+    function formatearHora(horaString) {
+      try {
+        const [horas, minutos] = horaString.split(':').map(Number);
+        const periodo = horas >= 12 ? 'PM' : 'AM';
+        const horas12 = horas > 12 ? horas - 12 : (horas === 0 ? 12 : horas);
+        return `${horas12}:${String(minutos).padStart(2, '0')} ${periodo}`;
+      } catch (e) {
+        console.error('Error formateando hora:', e);
+        return 'Hora no disponible';
+      }
+    }
+
+    async function cargarDetalles() {
+      try {
+        const res = await fetch(`/api/citas/token/${token}`);
+        
+        if (!res.ok) {
+          throw new Error('Cita no encontrada');
+        }
+        
+        const cita = await res.json();
+        
+        console.log('Datos de la cita:', cita);
+        
+        document.getElementById('detalle-orientador').textContent = cita.orientador_nombre;
+        document.getElementById('detalle-fecha').textContent = formatearFecha(cita.fecha);
+        document.getElementById('detalle-hora').textContent = formatearHora(cita.hora);
+        
+      } catch (e) {
+        console.error('Error cargando cita:', e);
+        alert('Error al cargar los detalles de la cita');
+        location.href = '/panel/estudiante.html#citas';
+      }
+    }
+
+    function volverAlInicio() {
+      location.href = '/panel/estudiante.html#citas';
+    }
+
+    cargarDetalles();
+  </script>
+</body>
+</html>
